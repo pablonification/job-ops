@@ -268,6 +268,10 @@ FROM runtime-node-deps AS production
 # Copy production-only runtime assets from sibling stages.
 COPY --from=tectonic /usr/local/bin/tectonic /usr/local/bin/tectonic
 COPY --from=typst /usr/local/bin/typst /usr/local/bin/typst
+
+# Carlito (metric-compatible with Calibri) for the Compact Blue Typst theme.
+RUN apt-get update && apt-get install -y --no-install-recommends fonts-crosextra-carlito && \
+    rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*
 COPY --from=python-deps /usr/local/lib/python3.11/dist-packages /usr/local/lib/python3.11/dist-packages
 COPY --from=python-deps /ms-playwright /ms-playwright
 COPY --from=camoufox-cache /root/.cache/camoufox /root/.cache/camoufox

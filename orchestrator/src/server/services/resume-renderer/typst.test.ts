@@ -401,6 +401,15 @@ describe("typst resume renderer", () => {
     expect(typst).toContain("\\#hashes, \\*stars\\*, and \\[brackets\\]");
   });
 
+  it("escapes a tilde so it isn't read as a non-breaking space", () => {
+    const doc = convertDocFieldsToTypst({
+      ...baseDocument,
+      experience: [{ title: "Acme", bullets: ["Saved ~10 hrs/week."] }],
+    });
+
+    expect(doc.experience[0]?.bullets).toEqual(["Saved \\~10 hrs/week."]);
+  });
+
   it("compiles HTML formatting tags into Typst macros and escapes special characters", async () => {
     const tokens = await readNativeThemeTokens("classic");
     const typst = buildTypstDocument(

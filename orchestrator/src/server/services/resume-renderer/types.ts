@@ -19,6 +19,9 @@ export interface LatexResumeEntry {
   bullets: string[];
   url?: string | null;
   linkLabel?: string | null;
+  /** Experience only: the position and location that `subtitle` joins. */
+  role?: string | null;
+  location?: string | null;
 }
 
 export interface LatexResumeSkillGroup {
