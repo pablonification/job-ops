@@ -29,7 +29,7 @@
 
 #let section(title, body) = [
   #v(7pt)
-  #block(breakable: false, below: 5pt, stack(
+  #block(breakable: false, sticky: true, below: 5pt, stack(
     spacing: 3pt,
     text(size: 13pt, weight: "bold", fill: accent)[#title],
     line(length: 100%, stroke: 0.8pt + accent),
@@ -62,24 +62,7 @@
   }
 }
 
-#let split-subtitle(entry) = {
-  // The role and location come joined as "Role / Location" for the other themes.
-  let role = field(entry, "role")
-  let location = field(entry, "location")
-  if role == "" and location == "" {
-    let parts = field(entry, "subtitle").split(" / ")
-    if parts.len() >= 2 {
-      role = parts.slice(0, -1).join(" / ")
-      location = parts.last()
-    } else {
-      role = field(entry, "subtitle")
-    }
-  }
-  (role, location)
-}
-
-#let experience-entry(entry) = block(breakable: true, above: 9pt)[
-  #let (role, location) = split-subtitle(entry)
+#let role-entry(entry, role, location) = block(breakable: true, above: 9pt)[
   #let company = link-or-text(field(entry, "title"), field(entry, "url"))
   #if role == "" {
     entry-head(company, "", field(entry, "date"), below: location)
@@ -88,6 +71,10 @@
   }
   #bullets(entry)
 ]
+
+// Experience carries role and location apart; volunteer has no role, and its subtitle is the location.
+#let experience-entry(entry) = role-entry(entry, field(entry, "role"), field(entry, "location"))
+#let volunteer-entry(entry) = role-entry(entry, "", field(entry, "subtitle"))
 
 #let education-entry(entry) = block(above: 7pt)[
   #grid(
@@ -134,7 +121,7 @@
   columns: (auto, 1fr),
   column-gutter: 10pt,
   row-gutter: 0.42em,
-  ..rows.map(((label, value)) => ([#strong(label):], value)).flatten(),
+  ..rows.map(((label, value)) => ([#strong(label)#if value not in (none, "") [:]], value)).flatten(),
 )
 
 // Header: location and contacts on the left, name in the middle, profiles on the right.
@@ -145,6 +132,7 @@
   let url = field(item, "url")
   let label = url.replace(regex("^https?://(www\.)?"), "").trim("/", at: end)
   if label == "" { label = field(item, "username") }
+  if label == "" { label = field(item, "network") }
   blue-or-text(label, url)
 }
 #let phones = contacts.filter(item => field(item, "kind") == "phone")
@@ -167,10 +155,12 @@
   align(left + horizon)[#left-lines.join(linebreak())],
   align(center + horizon)[
     #text(size: 20pt)[#field(source, "name")]
-    #if field(source, "headline") != "" [ \ #text(size: 10.5pt)[#field(source, "headline")]]
   ],
   align(right + horizon)[#right-lines.join(linebreak())],
 )
+#if field(source, "headline") != "" {
+  align(center)[#text(size: 10.5pt)[#field(source, "headline")]]
+}
 
 #let summary = text-of(source.at("summary", default: ""))
 #if summary != "" {
@@ -185,7 +175,7 @@
     if items.len() > 0 { section(title-of("experience", "Experience"), items.map(experience-entry).join()) }
   } else if key == "volunteer" {
     let items = list-of(source.at("volunteer", default: ()))
-    if items.len() > 0 { section(title-of("volunteer", "Leadership Experience"), items.map(experience-entry).join()) }
+    if items.len() > 0 { section(title-of("volunteer", "Leadership Experience"), items.map(volunteer-entry).join()) }
   } else if key == "education" {
     let items = list-of(source.at("education", default: ()))
     if items.len() > 0 { section(title-of("education", "Education"), items.map(education-entry).join()) }
@@ -238,10 +228,11 @@
 #if custom-fields.len() > 0 {
   section(
     title-of("customFields", "Details"),
-    label-rows(custom-fields.map(item => (
-      field(item, "title"),
-      link-or-text(field(item, "text"), field(item, "url")),
-    ))),
+    custom-fields.map(item => {
+      let title = field(item, "title")
+      let value = link-or-text(field(item, "text"), field(item, "url"))
+      if title == "" { value } else if title == field(item, "text") { strong(value) } else [#strong(title): #value]
+    }).join(linebreak()),
   )
 }
 
