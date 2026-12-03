@@ -349,6 +349,8 @@ function buildExperienceEntries(resumeJson: RecordLike): LatexResumeEntry[] {
       date: toText(item.period) || null,
       bullets: extractBullets(item.description),
       url: toText(getByPath(item, "website.url")) || undefined,
+      role: toText(item.position).trim() || null,
+      location: toText(item.location).trim() || null,
     }),
   );
 }

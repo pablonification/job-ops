@@ -199,7 +199,7 @@ function normalizeText(value: string): string {
 }
 
 function escapeRawTypst(value: string): string {
-  return value.replace(/([\\#*$@_[\]{}<>`])/g, "\\$1");
+  return value.replace(/([\\#*$@_[\]{}<>`~])/g, "\\$1");
 }
 
 function escapeTypstText(value: string): string {

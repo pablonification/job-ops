@@ -4,6 +4,7 @@ export const TYPST_THEME_VALUES = [
   "classic",
   "clean-print-cv",
   "compact",
+  "compact-blue",
 ] as const;
 
 export type GeneratedTypstTheme = (typeof TYPST_THEME_VALUES)[number];
@@ -12,6 +13,7 @@ export const TYPST_THEME_LABELS: Record<GeneratedTypstTheme, string> = {
   classic: "Classic",
   "clean-print-cv": "Clean Print CV",
   compact: "Compact",
+  "compact-blue": "Compact Blue",
 };
 
 export const TYPST_THEME_DESCRIPTIONS: Record<GeneratedTypstTheme, string> = {
@@ -19,6 +21,8 @@ export const TYPST_THEME_DESCRIPTIONS: Record<GeneratedTypstTheme, string> = {
   "clean-print-cv":
     "A print-friendly adapted theme powered by @preview/clean-print-cv.",
   compact: "A denser Jake-style resume layout for fitting more content.",
+  "compact-blue":
+    "A dense sans-serif layout: blue section titles over a rule, a three-column header, and role, company and date on one line per entry.",
 };
 
 export const TYPST_THEME_KINDS: Record<
@@ -28,6 +32,7 @@ export const TYPST_THEME_KINDS: Record<
   classic: "native",
   "clean-print-cv": "adapted",
   compact: "native",
+  "compact-blue": "adapted",
 };
 
 export const TYPST_THEME_OPTIONS = TYPST_THEME_VALUES.map((value) => ({

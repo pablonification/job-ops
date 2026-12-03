@@ -1,0 +1,7 @@
+{
+  "id": "compact-blue",
+  "label": "Compact Blue",
+  "description": "A dense sans-serif layout: blue section titles over a rule, a three-column header, and role, company and date on one line per entry.",
+  "kind": "adapted",
+  "entrypoint": "main.typ"
+}
